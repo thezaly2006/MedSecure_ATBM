@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MedSecure
 
 A simple secure medical record transfer demo with MFA and authenticated encryption.
@@ -38,3 +39,6 @@ Then open:
 ```bash
 d:/MedSecure/.venv/Scripts/python.exe -m pytest -q app/tests
 ```
+=======
+# MedSecure_ATBM
+>>>>>>> 0aedb4dcf2295378deab1f0f1789f1e44e088a92
