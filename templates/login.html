@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedSecure - Đăng nhập</title>
+  <style>
+    body { margin: 0; min-height: 100vh; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: radial-gradient(circle at top left, #eef2ff 0%, #dbeafe 35%, #f8fafc 100%); color: #111827; }
+    .page { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px; }
+    .panel { width: min(960px, 100%); background: #ffffff; border-radius: 32px; box-shadow: 0 36px 100px rgba(15, 23, 42, 0.16); overflow: hidden; }
+    .hero { padding: 40px; background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: white; }
+    .hero h1 { margin: 0; font-size: 3rem; letter-spacing: -0.05em; }
+    .hero p { margin: 18px 0 0; max-width: 760px; line-height: 1.7; color: rgba(255,255,255,0.88); }
+    .body-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; min-height: 440px; }
+    .form-column, .info-column { padding: 32px; }
+    .info-column { background: #f8fafc; border-left: 1px solid #e5e7eb; }
+    label { display: block; margin-top: 18px; color: #344054; font-weight: 600; }
+    input { width: 100%; padding: 14px 16px; margin-top: 10px; border-radius: 14px; border: 1px solid #d1d5db; font-size: 1rem; }
+    button { width: 100%; padding: 14px 16px; margin-top: 24px; border: none; border-radius: 14px; background: #4f46e5; color: white; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #4338ca; }
+    .secondary { background: #0f766e; }
+    .status { margin-top: 18px; padding: 16px; border-radius: 18px; background: #f8fafc; border: 1px solid #e5e7eb; color: #111827; min-height: 48px; white-space: pre-wrap; }
+    .footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 24px; color: #667085; font-size: 0.95rem; }
+    .footer a { color: #4f46e5; text-decoration: none; }
+    .account-list { margin: 18px 0 0 18px; color: #102a43; }
+    .account-list li { margin-bottom: 10px; }
+    .info-column h2 { margin: 0 0 12px; font-size: 1.35rem; }
+    .info-column p { margin: 10px 0 0; line-height: 1.75; color: #475569; }
+    @media (max-width: 880px) { .body-grid { grid-template-columns: 1fr; } .info-column { border-left: none; border-top: 1px solid #e5e7eb; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="panel">
+      <div class="hero">
+        <h1>Đăng nhập MedSecure</h1>
+        <p>Truy cập hệ thống quản lý hồ sơ y tế an toàn. Sử dụng MFA để đảm bảo luôn có kiểm soát truy cập mỗi lần đăng nhập.</p>
+      </div>
+      <div class="body-grid">
+        <div class="form-column">
+          <label for="username">Tên đăng nhập</label>
+          <input id="username" value="doctor" />
+          <label for="password">Mật khẩu</label>
+          <input id="password" type="password" value="doctor123" />
+          <button onclick="login()">Gửi thông tin đăng nhập</button>
+          <div id="loginResult" class="status"></div>
+
+          <div style="margin-top: 24px; padding: 22px; background: #f8fafc; border-radius: 18px; border: 1px solid #e5e7eb;">
+            <label for="mfaCode">Mã MFA</label>
+            <input id="mfaCode" placeholder="Nhập mã MFA từ bước trước" />
+            <button class="secondary" onclick="verifyMfa()">Xác thực và truy cập hệ thống</button>
+            <div id="mfaInfo" class="status"></div>
+          </div>
+        </div>
+        <div class="info-column">
+          <h2>Tài khoản demo</h2>
+          <p>Sử dụng một trong các tài khoản sau đây để truy cập nhanh hệ thống và kiểm tra luồng phân quyền.</p>
+          <ul class="account-list">
+            <li><strong>doctor</strong> / doctor123</li>
+            <li><strong>archive</strong> / archive123</li>
+            <li><strong>auditor</strong> / auditor123</li>
+          </ul>
+          <p>Doctor và Archive Staff có thể tạo, truy vấn và xóa hồ sơ. Auditor chỉ xem nhật ký kiểm toán.</p>
+          <div class="footer">
+            <a href="/">Về trang chủ</a>
+            <span>MedSecure</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const storedToken = localStorage.getItem('medsecure.token');
+    const storedRole = localStorage.getItem('medsecure.role');
+    if (storedToken) {
+      window.location.href = storedRole === 'auditor' ? '/audit' : '/records';
+    }
+
+    async function requestJSON(url, payload, method = 'POST') {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Request-Id': crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw data;
+      return data;
+    }
+
+    async function login() {
+      try {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const data = await requestJSON('/login', { username, password });
+        localStorage.setItem('medsecure.user', username);
+        document.getElementById('loginResult').textContent = 'Mã MFA đã được tạo. Nhập mã bên dưới để xác thực.';
+        document.getElementById('mfaInfo').textContent = 'Mã MFA demo: ' + data.otp + ' (sao chép mã này vào ô MFA)';
+      } catch (err) {
+        document.getElementById('loginResult').textContent = err.detail || JSON.stringify(err);
+      }
+    }
+
+    async function verifyMfa() {
+      try {
+        const username = document.getElementById('username').value;
+        const code = document.getElementById('mfaCode').value;
+        const data = await requestJSON('/verify-mfa', { username, code });
+        localStorage.setItem('medsecure.token', data.token);
+        localStorage.setItem('medsecure.role', data.role);
+        localStorage.setItem('medsecure.user', username);
+        document.getElementById('mfaInfo').textContent = 'Xác thực thành công. Chuyển hướng...';
+        window.location.href = data.role === 'auditor' ? '/audit' : '/records';
+      } catch (err) {
+        document.getElementById('mfaInfo').textContent = err.detail || JSON.stringify(err);
+      }
+    }
+  </script>
+</body>
+</html>

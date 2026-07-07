@@ -1,0 +1,30 @@
+{"timestamp": "2026-07-07T10:38:42.765427", "username": "doctor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:38:42.771010", "username": "doctor", "action": "mfa_success", "detail": "access granted"}
+{"timestamp": "2026-07-07T10:38:42.780712", "username": "doctor", "action": "encrypt_record", "detail": "record encrypted by doctor"}
+{"timestamp": "2026-07-07T10:38:42.787048", "username": "doctor", "action": "decrypt_record", "detail": "record decrypted"}
+{"timestamp": "2026-07-07T10:38:42.793818", "username": "doctor", "action": "logout", "detail": "session revoked"}
+{"timestamp": "2026-07-07T10:38:43.080132", "username": "archive", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:38:43.085987", "username": "archive", "action": "mfa_success", "detail": "access granted"}
+{"timestamp": "2026-07-07T10:38:43.383477", "username": "auditor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:38:43.387586", "username": "auditor", "action": "mfa_success", "detail": "access granted"}
+{"timestamp": "2026-07-07T10:40:42.000590", "username": "doctor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:40:42.006028", "username": "doctor", "action": "mfa_success", "detail": "access granted"}
+{"timestamp": "2026-07-07T10:40:42.012068", "username": "doctor", "action": "create_record", "detail": "stored record 9d102a07e54545229c2bbd120277c31f for PatientA"}
+{"timestamp": "2026-07-07T10:40:42.019163", "username": "doctor", "action": "retrieve_record", "detail": "decrypted record 9d102a07e54545229c2bbd120277c31f"}
+{"timestamp": "2026-07-07T10:40:42.024064", "username": "doctor", "action": "logout", "detail": "session revoked"}
+{"timestamp": "2026-07-07T10:40:42.288867", "username": "archive", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:40:42.292803", "username": "archive", "action": "mfa_success", "detail": "access granted"}
+{"timestamp": "2026-07-07T10:40:42.297407", "username": "archive", "action": "create_record", "detail": "stored record 0ee2e85bb553499cb070e6719939a07d for PatientB"}
+{"timestamp": "2026-07-07T10:40:42.570866", "username": "auditor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:40:42.575082", "username": "auditor", "action": "mfa_success", "detail": "access granted"}
+{"timestamp": "2026-07-07T10:51:52.363053", "username": "doctor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:52:00.935136", "username": "doctor", "action": "mfa_success", "detail": "access granted"}
+{"timestamp": "2026-07-07T10:52:39.959119", "username": "doctor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:52:45.487553", "username": "doctor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:52:46.755723", "username": "doctor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:52:52.668811", "username": "doctor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:52:53.392649", "username": "doctor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:52:59.958985", "username": "doctor", "action": "mfa_success", "detail": "access granted"}
+{"timestamp": "2026-07-07T10:58:31.549905", "username": "doctor", "action": "login_success", "detail": "mfa required"}
+{"timestamp": "2026-07-07T10:58:40.860806", "username": "doctor", "action": "mfa_success", "detail": "access granted"}
+{"timestamp": "2026-07-07T10:58:46.380013", "username": "doctor", "action": "mfa_failed", "detail": "invalid mfa"}

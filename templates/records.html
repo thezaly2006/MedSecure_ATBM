@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedSecure - Hồ sơ</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #eef2ff; margin: 0; padding: 24px; color: #111827; }
+    .shell { max-width: 1120px; margin: auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { margin: 0; font-size: 2rem; }
+    .brand p { margin: 8px 0 0; color: #475569; }
+    .topbar nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    .topbar nav a { color: #4f46e5; text-decoration: none; font-weight: 600; }
+    .container { display: grid; gap: 24px; grid-template-columns: 1.3fr 0.7fr; }
+    .panel { background: white; border-radius: 24px; padding: 28px; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08); }
+    .panel h2 { margin-top: 0; color: #111827; }
+    label { display: block; margin-top: 18px; color: #374151; font-weight: 600; }
+    input, textarea { width: 100%; padding: 14px 16px; margin-top: 8px; border-radius: 14px; border: 1px solid #d1d5db; font-size: 1rem; }
+    textarea { min-height: 140px; resize: vertical; }
+    .button-row { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-top: 16px; }
+    button { border: none; border-radius: 14px; padding: 14px 16px; font-weight: 700; color: white; cursor: pointer; }
+    .primary { background: #4f46e5; }
+    .secondary { background: #0f766e; }
+    .danger { background: #dc2626; }
+    .status-box { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 18px; padding: 18px; color: #111827; white-space: pre-wrap; margin-top: 16px; }
+    .info-box { background: #eff6ff; border: 1px solid #dbeafe; border-radius: 18px; padding: 22px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Quản lý Hồ sơ</h1>
+        <p>Doctor và archive_staff truy cập hồ sơ; auditor chuyển tới trang Audit.</p>
+      </div>
+      <nav>
+        <a href="/">Trang chủ</a>
+        <a href="/audit">Kiểm toán</a>
+        <a href="#" onclick="logout()">Đăng xuất</a>
+      </nav>
+    </div>
+
+    <div class="info-box">
+      <strong>Thông tin phiên:</strong> <span id="sessionInfo">Đang tải...</span>
+    </div>
+
+    <div class="container">
+      <div class="panel">
+        <h2>Quản lý hồ sơ</h2>
+        <label>Chủ hồ sơ</label>
+        <input id="recordOwner" value="PatientA" />
+        <label>Hồ sơ y tế</label>
+        <textarea id="record">Patient: Nguyen Van A, diagnosis: influenza</textarea>
+        <div class="button-row">
+          <button class="primary" onclick="createRecord()">Tạo hồ sơ</button>
+          <button class="secondary" onclick="listRecords()">Danh sách hồ sơ</button>
+        </div>
+        <label>ID hồ sơ</label>
+        <input id="recordId" />
+        <div class="button-row">
+          <button class="secondary" onclick="getRecord()">Lấy hồ sơ</button>
+          <button class="danger" onclick="deleteRecord()">Xóa hồ sơ</button>
+        </div>
+        <div id="createResult" class="status-box"></div>
+        <div id="listResult" class="status-box"></div>
+        <div id="getResult" class="status-box"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Mã hóa & Phiên</h2>
+        <div class="button-row">
+          <button class="primary" onclick="refreshSession()">Làm mới phiên</button>
+          <button class="danger" onclick="logout()">Đăng xuất</button>
+        </div>
+        <div class="button-row">
+          <button class="secondary" onclick="encryptRecord()">Mã hóa văn bản</button>
+          <button class="secondary" onclick="decryptRecord()">Giải mã cipher</button>
+        </div>
+        <div id="encryptResult" class="status-box"></div>
+        <div id="decryptResult" class="status-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function generateRequestId() {
+      return crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+
+    async function requestJSON(url, payload, method = 'POST') {
+      const headers = { 'Content-Type': 'application/json', 'X-Request-Id': generateRequestId() };
+      const token = window.sessionToken || localStorage.getItem('medsecure.token');
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(url, { method, headers, body: JSON.stringify(payload) });
+      const data = await res.json(); if (!res.ok) throw data; return data;
+    }
+
+    async function requestJSONWithAuth(url, method = 'GET', payload = null) {
+      const token = window.sessionToken || localStorage.getItem('medsecure.token');
+      if (!token) { window.location.href = '/'; return; }
+      const headers = { 'X-Request-Id': generateRequestId(), Authorization: `Bearer ${token}` };
+      if (payload) headers['Content-Type'] = 'application/json';
+      const res = await fetch(url, { method, headers, body: payload ? JSON.stringify(payload) : undefined });
+      const data = await res.json(); if (!res.ok) throw data; return data;
+    }
+
+    async function refreshSession() {
+      try {
+        const data = await requestJSONWithAuth('/refresh-session', 'POST');
+        window.sessionToken = data.token;
+        localStorage.setItem('medsecure.token', data.token);
+        document.getElementById('sessionInfo').textContent = `Phiên mới sẵn sàng, hết hạn ${data.expires_at}`;
+      } catch (err) {
+        document.getElementById('sessionInfo').textContent = err.detail || JSON.stringify(err);
+      }
+    }
+
+    async function createRecord() {
+      const owner = document.getElementById('recordOwner').value;
+      const plain_text = document.getElementById('record').value;
+      const data = await requestJSON('/records/create', { owner, plain_text });
+      document.getElementById('createResult').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function listRecords() {
+      const data = await requestJSONWithAuth('/records/list', 'GET');
+      document.getElementById('listResult').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function getRecord() {
+      const recordId = document.getElementById('recordId').value;
+      const data = await requestJSONWithAuth(`/records/${recordId}`, 'GET');
+      document.getElementById('getResult').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function deleteRecord() {
+      const recordId = document.getElementById('recordId').value;
+      const data = await requestJSONWithAuth(`/records/${recordId}`, 'DELETE');
+      document.getElementById('getResult').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function encryptRecord() {
+      const plain_text = document.getElementById('record').value;
+      const data = await requestJSON('/records/encrypt', { plain_text });
+      window.currentCipher = data.ciphertext;
+      document.getElementById('encryptResult').textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function decryptRecord() {
+      const ciphertext = window.currentCipher || document.getElementById('record').value;
+      const data = await requestJSON('/records/decrypt', { ciphertext });
+      document.getElementById('decryptResult').textContent = JSON.stringify(data, null, 2);
+    }
+
+    function requireAuth() {
+      const token = localStorage.getItem('medsecure.token');
+      const role = localStorage.getItem('medsecure.role');
+      const user = localStorage.getItem('medsecure.user');
+      if (!token) { window.location.href = '/'; return false; }
+      if (role === 'auditor') { window.location.href = '/audit'; return false; }
+      window.sessionToken = token;
+      window.currentRole = role;
+      document.getElementById('sessionInfo').textContent = `Đã đăng nhập: ${user || 'user'} (${role})`;
+      return true;
+    }
+
+    function logout() {
+      localStorage.removeItem('medsecure.token');
+      localStorage.removeItem('medsecure.role');
+      localStorage.removeItem('medsecure.user');
+      window.location.href = '/';
+    }
+
+    window.addEventListener('load', requireAuth);
+  </script>
+</body>
+</html>

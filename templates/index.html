@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedSecure</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%); margin: 0; padding: 0; color: #111827; }
+    .page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px; }
+    .card { width: min(980px, 100%); background: white; border-radius: 28px; box-shadow: 0 32px 90px rgba(15, 23, 42, 0.14); padding: 40px; }
+    h1 { margin: 0; font-size: 3rem; color: #111827; }
+    h2 { margin-top: 0; font-size: 1.75rem; color: #111827; }
+    p { color: #4b5563; line-height: 1.8; }
+    .button-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+    .button { border: none; border-radius: 16px; padding: 14px 22px; font-size: 1rem; font-weight: 700; cursor: pointer; color: white; }
+    .button.primary { background: #4f46e5; }
+    .button.secondary { background: #0f766e; }
+    .section { margin-top: 32px; }
+    .feature-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 22px; }
+    .feature { background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 24px; padding: 24px; color: #111827; }
+    .feature strong { color: #111827; }
+    .footer { margin-top: 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; color: #6b7280; font-size: 0.95rem; }
+    .footer a { color: #4f46e5; text-decoration: none; }
+    .status { margin-top: 24px; padding: 18px; border-radius: 18px; background: #f8fafc; border: 1px solid #e5e7eb; color: #111827; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <header>
+        <h1>MedSecure</h1>
+        <p>Trang demo giao diện website chuyên nghiệp cho quản lý hồ sơ y tế. Hệ thống bao gồm MFA, mã hóa AES-GCM, RBAC và nhật ký kiểm toán.</p>
+      </header>
+
+      <section class="section">
+        <h2>Hệ thống chứng thực</h2>
+        <p>Nhấn vào Đăng nhập để vào hệ thống. Sau khi xác thực MFA, bạn sẽ được chuyển về trang phù hợp theo vai trò:</p>
+        <ul>
+          <li><strong>doctor</strong> / <strong>doctor123</strong> - vào trang quản lý hồ sơ</li>
+          <li><strong>archive</strong> / <strong>archive123</strong> - vào trang quản lý hồ sơ</li>
+          <li><strong>auditor</strong> / <strong>auditor123</strong> - vào trang audit</li>
+        </ul>
+        <div class="button-row">
+          <button class="button primary" onclick="window.location.href = '/signin'">Đăng nhập</button>
+          <button class="button secondary" onclick="checkStatus()">Kiểm tra trạng thái</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Điểm nổi bật</h2>
+        <div class="feature-grid">
+          <div class="feature"><strong>MFA an toàn</strong><p>Mỗi lần đăng nhập cần mã OTP, phù hợp với các môi trường dữ liệu nhạy cảm.</p></div>
+          <div class="feature"><strong>Mã hóa dữ liệu</strong><p>Hồ sơ y tế lưu trữ dưới dạng cipher AES-GCM, giảm nguy cơ rò rỉ dữ liệu.</p></div>
+          <div class="feature"><strong>Quyền truy cập</strong><p>Doctor và archive_staff quản lý hồ sơ; auditor chỉ xem nhật ký kiểm toán.</p></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Giới thiệu nhanh</h2>
+        <p>Giao diện demo này mô phỏng hệ thống y tế chuyên nghiệp, có đường dẫn riêng cho nội dung hồ sơ và audit. Mục tiêu là tạo trải nghiệm trang web hiện đại, rõ ràng và dễ sử dụng.</p>
+      </section>
+
+      <div class="footer">
+        <span>MedSecure © 2026</span>
+        <a href="/login">Truy cập trang đăng nhập</a>
+      </div>
+      <div id="statusResult" class="status" style="display:none; margin-top: 24px;"></div>
+    </div>
+  </div>
+
+  <script>
+    function generateRequestId() {
+      if (window.crypto && crypto.randomUUID) {
+        return crypto.randomUUID();
+      }
+      return Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+
+    async function checkStatus() {
+      try {
+        const res = await fetch('/status');
+        const data = await res.json();
+        const el = document.getElementById('statusResult');
+        el.style.display = 'block';
+        el.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        const el = document.getElementById('statusResult');
+        el.style.display = 'block';
+        el.textContent = 'Lỗi trạng thái: ' + JSON.stringify(err, null, 2);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedSecure - Audit</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #eef2ff; margin: 0; padding: 24px; color: #111827; }
+    .shell { max-width: 1080px; margin: auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px; }
+    .brand { display:flex; flex-direction:column; }
+    .brand h1 { margin:0; font-size:2rem; }
+    .brand p { margin:8px 0 0; color:#475569; }
+    .nav-links { display:flex; flex-wrap:wrap; gap:18px; }
+    .nav-links a { color:#4f46e5; text-decoration:none; font-weight:600; }
+    .panel { background:white; border-radius:24px; padding:28px; box-shadow:0 24px 60px rgba(15,23,42,0.08); }
+    .panel h2 { margin-top:0; color:#111827; }
+    label { display:block; margin-top:18px; color:#374151; font-weight:600; }
+    input { width:100%; padding:14px 16px; margin-top:8px; border-radius:14px; border:1px solid #d1d5db; font-size:1rem; }
+    button { width:100%; padding:14px 16px; border:none; border-radius:14px; font-weight:700; color:#fff; cursor:pointer; margin-top:18px; background:#4f46e5; }
+    button:hover { background:#4338ca; }
+    .status-box { background:#f8fafc; border:1px solid #e5e7eb; border-radius:18px; padding:18px; color:#111827; white-space:pre-wrap; margin-top:16px; }
+    .info-box { background:#eff6ff; border:1px solid #dbeafe; border-radius:18px; padding:22px; margin-bottom:24px; }
+    @media (max-width: 900px) { .topbar { flex-direction: column; align-items: flex-start; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Nhật ký Audit</h1>
+        <p>Dành cho auditor lọc và kiểm tra sự kiện hệ thống.</p>
+      </div>
+      <div class="nav-links">
+        <a href="/">Trang chủ</a>
+        <a href="/records">Hồ sơ</a>
+        <a href="#" onclick="logout()">Đăng xuất</a>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>Chú ý:</strong> Auditor chỉ xem nhật ký audit. Các filter cho phép lọc theo username, action và request_id.
+    </div>
+
+    <div class="panel">
+      <h2>Lọc sự kiện kiểm toán</h2>
+      <label>Tên người dùng</label>
+      <input id="auditUsername" placeholder="doctor" />
+      <label>Hành động</label>
+      <input id="auditAction" placeholder="create_record" />
+      <label>Request ID</label>
+      <input id="auditRequestId" placeholder="request id tùy chọn" />
+      <button onclick="auditEvents()">Lấy sự kiện audit</button>
+      <div id="auditResult" class="status-box"></div>
+    </div>
+  </div>
+
+  <script>
+    function generateRequestId() {
+      return crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+
+    async function requestJSONWithAuth(url, method = 'GET') {
+      const token = localStorage.getItem('medsecure.token');
+      if (!token) { window.location.href = '/'; return; }
+      const headers = { 'X-Request-Id': generateRequestId(), Authorization: `Bearer ${token}` };
+      const res = await fetch(url, { method, headers });
+      const data = await res.json(); if (!res.ok) throw data; return data;
+    }
+
+    async function auditEvents() {
+      const username = document.getElementById('auditUsername').value;
+      const action = document.getElementById('auditAction').value;
+      const requestId = document.getElementById('auditRequestId').value;
+      const params = new URLSearchParams();
+      if (username) params.append('username', username);
+      if (action) params.append('action', action);
+      if (requestId) params.append('request_id', requestId);
+      const url = '/audit/events' + (params.toString() ? `?${params.toString()}` : '');
+      try {
+        const data = await requestJSONWithAuth(url);
+        document.getElementById('auditResult').textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        document.getElementById('auditResult').textContent = err.detail || JSON.stringify(err);
+      }
+    }
+
+    function requireAuth() {
+      const token = localStorage.getItem('medsecure.token');
+      const role = localStorage.getItem('medsecure.role');
+      if (!token) { window.location.href = '/'; return false; }
+      if (role !== 'auditor') { window.location.href = '/records'; return false; }
+      return true;
+    }
+
+    function logout() {
+      localStorage.removeItem('medsecure.token');
+      localStorage.removeItem('medsecure.role');
+      localStorage.removeItem('medsecure.user');
+      window.location.href = '/';
+    }
+
+    window.addEventListener('load', requireAuth);
+  </script>
+</body>
+</html>
